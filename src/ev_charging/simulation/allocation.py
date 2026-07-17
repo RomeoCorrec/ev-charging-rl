@@ -13,8 +13,9 @@ def allocate_power(
     Caps each request at its charge point's max, then scales the whole vector down
     proportionally if the sum still exceeds the station's total power budget.
     """
+    budget = max(total_budget_kw, 0.0)
     capped = np.clip(requested_kw, 0.0, charge_point_max_kw)
     total = capped.sum()
-    if total <= total_budget_kw or total <= 0.0:
+    if total <= budget or total <= 0.0:
         return capped
-    return capped * (total_budget_kw / total)
+    return capped * (budget / total)

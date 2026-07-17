@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body {
+    font-family: sans-serif;
+    background: #111;
+    color: #eee;
+    margin: 0;
+    padding: 12px;
+  }
+  #header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .cp {
+    height: 70px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    border: 1px dashed #555;
+    background: #222;
+    color: #888;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+  .cp.occupied {
+    border-style: solid;
+    color: #111;
+    font-weight: bold;
+  }
+  #controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #progress {
+    flex: 1;
+  }
+</style>
+</head>
+<body>
+  <div id="header">
+    <span id="hour-label">Heure : 00:00</span>
+    <span id="power-label">Puissance : 0 / 0 kW</span>
+  </div>
+  <div id="grid"></div>
+  <div id="controls">
+    <button id="play-btn">Play</button>
+    <select id="speed-select">
+      <option value="1">x1</option>
+      <option value="2">x2</option>
+      <option value="4">x4</option>
+    </select>
+    <input type="range" id="progress" min="0" max="0" value="0">
+  </div>
+
+<script>
+const FRAMES = __PLAYBACK_DATA__;
+
+const grid = document.getElementById("grid");
+const nCP = FRAMES.length > 0 ? FRAMES[0].charge_points.length : 0;
+const cpEls = [];
+for (let i = 0; i < nCP; i++) {
+  const el = document.createElement("div");
+  el.className = "cp";
+  el.textContent = "vide";
+  grid.appendChild(el);
+  cpEls.push(el);
+}
+
+const progress = document.getElementById("progress");
+progress.max = String(Math.max(0, FRAMES.length - 1));
+
+const hourLabel = document.getElementById("hour-label");
+const powerLabel = document.getElementById("power-label");
+const playBtn = document.getElementById("play-btn");
+const speedSelect = document.getElementById("speed-select");
+
+let currentFrame = 0;
+let playing = false;
+let timer = null;
+const BASE_INTERVAL_MS = 400;
+
+function socColor(soc) {
+  const r = Math.round(255 * (1 - soc));
+  const g = Math.round(180 * soc + 40);
+  return `rgb(${r}, ${g}, 60)`;
+}
+
+function renderFrame(index) {
+  const frame = FRAMES[index];
+  if (!frame) return;
+
+  const totalMinutes = Math.round(frame.hour_fraction * 24 * 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  hourLabel.textContent =
+    "Heure : " + String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+  powerLabel.textContent =
+    "Puissance : " + frame.total_power_kw.toFixed(1) + " / " + frame.budget_kw.toFixed(0) + " kW";
+
+  frame.charge_points.forEach((cp, i) => {
+    const el = cpEls[i];
+    if (cp.vehicle_id === null) {
+      el.className = "cp";
+      el.style.background = "";
+      el.style.color = "";
+      el.textContent = "vide";
+    } else {
+      el.className = "cp occupied";
+      el.style.background = socColor(cp.soc);
+      el.textContent = "VE " + cp.vehicle_id + " — SoC " + Math.round(cp.soc * 100) + "%";
+    }
+  });
+
+  progress.value = String(index);
+}
+
+function stepForward() {
+  currentFrame += 1;
+  if (currentFrame >= FRAMES.length) {
+    currentFrame = FRAMES.length - 1;
+    pause();
+    return;
+  }
+  renderFrame(currentFrame);
+}
+
+function play() {
+  if (playing) return;
+  playing = true;
+  playBtn.textContent = "Pause";
+  const speed = parseInt(speedSelect.value, 10);
+  timer = setInterval(stepForward, BASE_INTERVAL_MS / speed);
+}
+
+function pause() {
+  playing = false;
+  playBtn.textContent = "Play";
+  if (timer) clearInterval(timer);
+  timer = null;
+}
+
+playBtn.addEventListener("click", () => {
+  if (playing) {
+    pause();
+  } else {
+    play();
+  }
+});
+
+speedSelect.addEventListener("change", () => {
+  if (playing) {
+    pause();
+    play();
+  }
+});
+
+progress.addEventListener("input", () => {
+  pause();
+  currentFrame = parseInt(progress.value, 10);
+  renderFrame(currentFrame);
+});
+
+renderFrame(0);
+</script>
+</body>
+</html>

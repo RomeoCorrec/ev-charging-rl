@@ -67,3 +67,15 @@ def test_full_power_action_never_exceeds_budget():
     _, _, _, _, info = env.step(action)
     # utilization is allocated/budget, so it can never exceed 1.0 (within float tolerance)
     assert info["utilization"] <= 1.0 + 1e-6
+
+
+def test_info_includes_per_charge_point_allocated_power():
+    env = make_env(n_charge_points=5, max_kw=22.0, budget_kw=50.0)
+    env.reset(seed=1)
+    action = np.ones(5, dtype=np.float32)
+    _, _, _, _, info = env.step(action)
+    assert "allocated_kw" in info
+    assert len(info["allocated_kw"]) == 5
+    assert isinstance(info["allocated_kw"], list)
+    assert all(isinstance(v, float) for v in info["allocated_kw"])
+    assert sum(info["allocated_kw"]) <= 50.0 + 1e-6

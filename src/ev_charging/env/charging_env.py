@@ -79,5 +79,6 @@ class ChargingEnv(gym.Env):
             "utilization": utilization,
             "deficits": deficits,
             "missed_arrivals": result.missed_arrivals,
+            "allocated_kw": [float(v) for v in result.allocated_kw],
         }
         return reward, info

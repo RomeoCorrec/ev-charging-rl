@@ -14,7 +14,7 @@ def test_allocation_respects_total_budget():
     requested = np.array([22.0, 22.0, 22.0])
     max_kw = np.array([22.0, 22.0, 22.0])
     allocated = allocate_power(requested, max_kw, total_budget_kw=30.0)
-    assert allocated.sum() <= 30.0 + 1e-9
+    assert np.isclose(allocated.sum(), 30.0)
 
 
 def test_allocation_scales_down_proportionally_when_over_budget():

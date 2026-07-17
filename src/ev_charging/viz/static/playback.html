@@ -141,6 +141,10 @@ function stepForward() {
 
 function play() {
   if (playing) return;
+  if (currentFrame >= FRAMES.length - 1) {
+    currentFrame = 0;
+    renderFrame(currentFrame);
+  }
   playing = true;
   playBtn.textContent = "Pause";
   const speed = parseInt(speedSelect.value, 10);

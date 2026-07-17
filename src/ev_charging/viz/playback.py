@@ -23,6 +23,11 @@ def build_playback_data(
 
     while not done:
         step_index = sim.current_step
+        # Snapshot references before stepping: Simulator.step() mutates each
+        # Vehicle's soc_current in place *before* removing departed vehicles
+        # from sim.assignments, so reading soc/soc_target off these captured
+        # references after the step still gives the correct final SoC even
+        # for a vehicle that departs on this exact step.
         pre_step_assignments = list(sim.assignments)
 
         action = policy_fn(env, obs)

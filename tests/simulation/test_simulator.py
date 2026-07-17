@@ -59,12 +59,12 @@ def test_unoccupied_charge_points_get_zero_power_regardless_of_request():
 
 
 def test_new_arrivals_fill_free_slots_and_excess_is_missed():
-    sim = make_simulator(arrival_rate=50.0, n_charge_points=2)
-    sim.reset(seed=0)
+    sim = make_simulator(arrival_rate=20.0, n_charge_points=1, seed=42)
+    sim.reset(seed=42)
     occupied = sum(1 for v in sim.assignments if v is not None)
-    assert occupied == 2
-    result = sim.step(requested_kw=np.array([0.0, 0.0]))
-    assert result.missed_arrivals >= 0
+    assert occupied == 1  # Single slot filled by arrivals during reset
+    result = sim.step(requested_kw=np.array([0.0]))
+    assert result.missed_arrivals > 0  # New arrivals exceed available slots and are missed
 
 
 def test_episode_ends_after_episode_steps_and_force_departs_remaining():

@@ -23,9 +23,10 @@ def _priority_policy(
         requested_kw[i] = take
         remaining_budget -= take
 
-    return np.divide(
+    fraction = np.divide(
         requested_kw, max_kw, out=np.zeros_like(requested_kw), where=max_kw > 0
     )
+    return fraction * 2.0 - 1.0
 
 
 def fcfs_policy(env: ChargingEnv, obs: np.ndarray | None) -> np.ndarray:
@@ -47,6 +48,7 @@ def equal_share_policy(env: ChargingEnv, obs: np.ndarray | None) -> np.ndarray:
         for i in occupied_indices:
             requested_kw[i] = min(share, max_kw[i])
 
-    return np.divide(
+    fraction = np.divide(
         requested_kw, max_kw, out=np.zeros_like(requested_kw), where=max_kw > 0
     )
+    return fraction * 2.0 - 1.0

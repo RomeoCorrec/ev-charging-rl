@@ -21,7 +21,7 @@ class ChargingEnv(gym.Env):
         self.fairness_weight = fairness_weight
         self.efficiency_bonus_weight = efficiency_bonus_weight
         n = simulator.station.n_charge_points
-        self.action_space = spaces.Box(low=0.0, high=1.0, shape=(n,), dtype=np.float32)
+        self.action_space = spaces.Box(low=-1.0, high=1.0, shape=(n,), dtype=np.float32)
         obs_dim = n * 4 + 2
         self.observation_space = spaces.Box(
             low=0.0, high=1.0, shape=(obs_dim,), dtype=np.float32
@@ -34,7 +34,8 @@ class ChargingEnv(gym.Env):
 
     def step(self, action: np.ndarray):
         max_kw = np.array([cp.max_power_kw for cp in self.simulator.station.charge_points])
-        requested_kw = np.clip(np.asarray(action, dtype=np.float64), 0.0, 1.0) * max_kw
+        fraction = (np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0) + 1.0) / 2.0
+        requested_kw = fraction * max_kw
         result = self.simulator.step(requested_kw)
         reward, info = self._compute_reward(result)
         obs = self._build_obs()

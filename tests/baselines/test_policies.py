@@ -39,8 +39,8 @@ def test_fcfs_prioritizes_earliest_arrival_when_budget_is_tight():
     )
     action = fcfs_policy(env, obs=None)
     # only the earliest-arrived vehicle (slot 1) should get power
-    assert action[1] > 0.0
-    assert action[0] == 0.0
+    assert action[1] > -1.0
+    assert action[0] == -1.0
 
 
 def test_edf_prioritizes_earliest_departure_when_budget_is_tight():
@@ -50,15 +50,16 @@ def test_edf_prioritizes_earliest_departure_when_budget_is_tight():
         budget_kw=22.0,
     )
     action = edf_policy(env, obs=None)
-    assert action[1] > 0.0
-    assert action[0] == 0.0
+    assert action[1] > -1.0
+    assert action[0] == -1.0
 
 
 def test_equal_share_splits_budget_evenly():
     env = make_env_with_vehicles([_vehicle(0), _vehicle(1)], max_kw=22.0, budget_kw=20.0)
     action = equal_share_policy(env, obs=None)
     max_kw = np.array([22.0, 22.0])
-    allocated = action * max_kw
+    fraction = (action + 1.0) / 2.0
+    allocated = fraction * max_kw
     assert np.isclose(allocated[0], allocated[1])
     assert np.isclose(allocated.sum(), 20.0)
 
@@ -67,4 +68,4 @@ def test_policies_return_zero_for_empty_slots():
     env = make_env_with_vehicles([_vehicle(0), None], max_kw=22.0, budget_kw=30.0)
     for policy in (fcfs_policy, edf_policy, equal_share_policy):
         action = policy(env, obs=None)
-        assert action[1] == 0.0
+        assert action[1] == -1.0

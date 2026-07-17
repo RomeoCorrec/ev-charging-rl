@@ -34,3 +34,14 @@ def test_departure_step_capped_at_episode_end():
     vehicles = process.sample_arrivals(current_step=90, episode_steps=96)
     for v in vehicles:
         assert v.departure_step <= 96
+
+
+def test_departure_step_strictly_greater_with_zero_stay_steps():
+    rng = np.random.default_rng(42)
+    process = ArrivalProcess(
+        ArrivalConfig(arrival_rate_per_step=5.0, stay_steps_range=(0, 0)), rng
+    )
+    vehicles = process.sample_arrivals(current_step=10, episode_steps=96)
+    assert len(vehicles) > 0
+    for v in vehicles:
+        assert v.departure_step > v.arrival_step

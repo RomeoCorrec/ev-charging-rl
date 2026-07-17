@@ -35,7 +35,7 @@ class ArrivalProcess:
                     self.config.stay_steps_range[0], self.config.stay_steps_range[1] + 1
                 )
             )
-            departure_step = min(current_step + stay_steps, episode_steps)
+            departure_step = min(current_step + max(stay_steps, 1), episode_steps)
             vehicles.append(
                 Vehicle(
                     id=self._next_id,

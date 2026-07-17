@@ -52,6 +52,18 @@ def run_episode(
         missed_arrivals += info["missed_arrivals"]
         done = terminated or truncated
 
+    if collect_trace:
+        for i, vehicle in enumerate(env.simulator.assignments):
+            if vehicle is not None:
+                trace.append(
+                    {
+                        "step": env.simulator.current_step,
+                        "charge_point": i,
+                        "vehicle_id": vehicle.id,
+                        "soc": vehicle.soc_current,
+                    }
+                )
+
     deficits_arr = np.array(all_deficits)
     metrics = EpisodeMetrics(
         total_reward=total_reward,
